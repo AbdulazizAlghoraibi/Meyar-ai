@@ -1,0 +1,12 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+.git/
+.gitignore
+notebooks/
+*.ipynb
+data/cache/
+data/traces/
+data/evaluations/
+.env

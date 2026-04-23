@@ -1,0 +1,46 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Env / secrets
+.env
+.env.*
+!.env.example
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Exclude benchmark artifacts
+benchmarks/
+results.md
+
+# Exclude data by default
+data/**
+
+# Keep only public demo test files
+!data/
+!data/test_contract.pdf
+!data/test_contract.txt
+
+# Explicit data exclusions
+data/cache/
+data/chroma_db/
+data/evaluations/
+data/traces/
+data/master_clauses.csv
+data/master_clauses_cleaned.csv
+
+# Logs / db / temp
+*.log
+*.db
+*.sqlite
+*.sqlite3
+tmp/
+temp/
+cache/

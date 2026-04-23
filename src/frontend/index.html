@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>معيار | منصة التدقيق والامتثال السيادي</title>
+    <meta name="description" content="نظام تدقيق العقود والامتثال القانوني باستخدام الذكاء الاصطناعي المحلي">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0e1a;
+            --bg-secondary: #111827;
+            --bg-card: #1a2235;
+            --bg-card-hover: #1f2a40;
+            --border: #2a3550;
+            --text-primary: #e8edf5;
+            --text-secondary: #8b95a8;
+            --text-muted: #5a6478;
+            --accent: #6366f1;
+            --accent-hover: #818cf8;
+            --accent-glow: rgba(99, 102, 241, 0.15);
+            --success: #10b981;
+            --success-bg: rgba(16, 185, 129, 0.1);
+            --warning: #f59e0b;
+            --warning-bg: rgba(245, 158, 11, 0.1);
+            --danger: #ef4444;
+            --danger-bg: rgba(239, 68, 68, 0.1);
+            --radius: 12px;
+            --font: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+        }
+
+        body {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: var(--font);
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* ── Sidebar ── */
+        .sidebar {
+            width: 260px;
+            background: var(--bg-secondary);
+            border-left: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            flex-shrink: 0;
+        }
+
+        .sidebar-header {
+            padding: 28px 24px 20px;
+        }
+
+        .logo {
+            font-size: 1.6rem;
+            font-weight: 700;
+            letter-spacing: 0.15em;
+            background: linear-gradient(135deg, var(--accent), #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo-sub {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            margin-top: 4px;
+        }
+
+        .sidebar-section {
+            padding: 0 24px;
+            margin-bottom: 24px;
+        }
+
+        .sidebar-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            margin-left: 8px;
+            flex-shrink: 0;
+        }
+
+        .dot-online {
+            background: var(--success);
+            box-shadow: 0 0 6px var(--success);
+        }
+
+        .dot-offline {
+            background: var(--text-muted);
+        }
+
+        .sidebar-footer {
+            padding: 16px 24px;
+            border-top: 1px solid var(--border);
+            text-align: center;
+            font-size: 0.68rem;
+            color: var(--text-muted);
+        }
+
+        /* ── Main Content ── */
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .header {
+            background: var(--bg-secondary);
+            padding: 18px 32px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-title {
+            font-size: 1.05rem;
+            font-weight: 500;
+        }
+
+        .status-badge {
+            font-size: 0.72rem;
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 0.05em;
+        }
+
+        .badge-idle {
+            background: var(--accent-glow);
+            color: var(--accent);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+        }
+
+        .badge-processing {
+            background: var(--warning-bg);
+            color: var(--warning);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            animation: pulse 2s infinite;
+        }
+
+        .badge-done {
+            background: var(--success-bg);
+            color: var(--success);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        .content {
+            padding: 28px 32px;
+            max-width: 1100px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* ── Cards ── */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+            margin-bottom: 20px;
+            transition: border-color 0.2s;
+        }
+
+        .card:hover {
+            border-color: rgba(99, 102, 241, 0.3);
+        }
+
+        .card-title {
+            font-size: 0.88rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--text-secondary);
+        }
+
+        /* ── Upload Area ── */
+        .upload-row {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .file-input {
+            flex: 1;
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 14px;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            font-family: var(--font);
+        }
+
+        .file-input::file-selector-button {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 6px 16px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            margin-left: 10px;
+            font-family: var(--font);
+            transition: background 0.2s;
+        }
+
+        .file-input::file-selector-button:hover {
+            background: var(--accent-hover);
+        }
+
+        .btn-audit {
+            background: linear-gradient(135deg, var(--accent), #7c3aed);
+            color: white;
+            border: none;
+            padding: 10px 28px;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: var(--font);
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .btn-audit:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 20px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-audit:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* ── Loading ── */
+        .loading-state {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            width: 36px;
+            height: 36px;
+            border: 3px solid var(--border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 16px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* ── Results Grid ── */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: 200px 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .score-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .score-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+        }
+
+        .chart-wrap {
+            width: 120px;
+            height: 120px;
+            position: relative;
+        }
+
+        .score-number {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .score-pct {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .meta-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            align-content: center;
+        }
+
+        .meta-label {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .meta-value {
+            font-size: 1.05rem;
+            font-weight: 600;
+        }
+
+        /* ── Alert Box ── */
+        .alert-box {
+            border-radius: var(--radius);
+            padding: 16px 20px;
+            margin-bottom: 20px;
+        }
+
+        .alert-warning {
+            background: var(--warning-bg);
+            border: 1px solid rgba(245, 158, 11, 0.25);
+        }
+
+        .alert-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--warning);
+            margin-bottom: 8px;
+        }
+
+        .alert-list {
+            list-style: disc inside;
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .alert-error {
+            background: var(--danger-bg);
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            color: var(--danger);
+            font-size: 0.85rem;
+        }
+
+        /* ── Table ── */
+        .table-wrap {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .table-header {
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border);
+            background: rgba(0, 0, 0, 0.2);
+            font-size: 0.88rem;
+            font-weight: 600;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.82rem;
+        }
+
+        thead {
+            background: rgba(0, 0, 0, 0.15);
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-size: 0.7rem;
+            letter-spacing: 0.05em;
+        }
+
+        th, td {
+            padding: 12px 18px;
+            text-align: right;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid var(--border);
+            transition: background 0.15s;
+        }
+
+        tbody tr:hover {
+            background: var(--bg-card-hover);
+        }
+
+        .severity-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 4px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+        }
+
+        .sev-high {
+            background: var(--danger-bg);
+            color: var(--danger);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .sev-medium {
+            background: var(--warning-bg);
+            color: var(--warning);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .sev-low {
+            background: var(--success-bg);
+            color: var(--success);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        /* ── Trace Box ── */
+        .trace-box {
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 14px 18px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            white-space: pre-wrap;
+            max-height: 160px;
+            overflow-y: auto;
+            line-height: 1.5;
+        }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div>
+            <div class="sidebar-header">
+                <div class="logo">MEYAR</div>
+                <div class="logo-sub">Compliance Engine v2.0</div>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-title">حالة الأنظمة</div>
+                <div class="status-item">
+                    <span class="status-dot dot-online"></span>
+                    محرك الاستدلال (Llama 3)
+                </div>
+                <div class="status-item">
+                    <span class="status-dot dot-online"></span>
+                    قاعدة المتجهات (ChromaDB)
+                </div>
+                <div class="status-item" id="neo4jStatus">
+                    <span class="status-dot dot-offline"></span>
+                    الرسم المعرفي (Neo4j)
+                </div>
+                <div class="status-item">
+                    <span class="status-dot dot-online"></span>
+                    حارس المدخلات (Guardrail)
+                </div>
+                <div class="status-item">
+                    <span class="status-dot dot-online"></span>
+                    التخزين المؤقت (Cache)
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-title">المعمارية</div>
+                <div class="status-item">بنية Microservices + Docker</div>
+                <div class="status-item">نافذة السياق: 8192 رمز</div>
+                <div class="status-item" id="cacheCount">ذاكرة التخزين: 0 عناصر</div>
+            </div>
+        </div>
+
+        <div class="sidebar-footer">
+            Local-first backend (frontend still loads external web assets)
+        </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="main">
+        <header class="header">
+            <h1 class="header-title">لوحة التدقيق السيادي</h1>
+            <span class="status-badge badge-idle" id="statusBadge">AWAITING_DOCUMENT</span>
+        </header>
+
+        <div class="content">
+            <!-- Upload -->
+            <div class="card">
+                <div class="card-title">رفع المستند</div>
+                <div class="upload-row">
+                    <input type="file" id="fileInput" accept=".pdf" class="file-input">
+                    <button id="auditBtn" class="btn-audit">بدء التدقيق</button>
+                </div>
+            </div>
+
+            <!-- Loading -->
+            <div id="loadingState" class="card loading-state hidden">
+                <div class="spinner"></div>
+                <h3 style="font-size:1rem; margin-bottom:6px;">جاري التحليل بالذكاء الاصطناعي</h3>
+                <p style="font-size:0.82rem; color:var(--text-muted);" id="loadingText">
+                    التحقق من المدخلات → استرجاع المعايير → توليد التقرير → التحقق من الجودة
+                </p>
+            </div>
+
+            <!-- Error -->
+            <div id="errorState" class="alert-box alert-error hidden"></div>
+
+            <!-- Results -->
+            <div id="resultsDashboard" class="hidden">
+                <!-- Score + Meta -->
+                <div class="metrics-grid">
+                    <div class="score-card">
+                        <div class="score-label">مؤشر الامتثال</div>
+                        <div class="chart-wrap">
+                            <canvas id="scoreChart"></canvas>
+                            <div class="score-number">
+                                <span id="scoreValue">0</span><span class="score-pct">%</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="meta-card">
+                        <div>
+                            <div class="meta-label">تصنيف المستند</div>
+                            <div class="meta-value" id="docType">—</div>
+                        </div>
+                        <div>
+                            <div class="meta-label">القرار النهائي</div>
+                            <div class="meta-value" id="complianceStatus">—</div>
+                        </div>
+                        <div>
+                            <div class="meta-label">زمن التنفيذ</div>
+                            <div class="meta-value" id="latencyVal">—</div>
+                        </div>
+                        <div>
+                            <div class="meta-label">مصدر النتيجة</div>
+                            <div class="meta-value" id="cacheHit">—</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Missing Clauses -->
+                <div id="missingSection" class="alert-box alert-warning hidden">
+                    <div class="alert-title">⚠ بنود سيادية مفقودة</div>
+                    <ul id="missingList" class="alert-list"></ul>
+                </div>
+
+                <!-- Discrepancies -->
+                <div class="table-wrap">
+                    <div class="table-header">سجل التباينات والثغرات</div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>البند</th>
+                                <th>المعيار السيادي</th>
+                                <th>نص العقد</th>
+                                <th style="text-align:center">الخطورة</th>
+                            </tr>
+                        </thead>
+                        <tbody id="discBody"></tbody>
+                    </table>
+                </div>
+
+                <!-- Critic Trace -->
+                <div class="card">
+                    <div class="card-title">سجل تتبع الجودة (QA Critic)</div>
+                    <div class="trace-box" id="criticTrace"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const API_URL = window.location.hostname === 'localhost'
+            ? 'http://localhost:8000'
+            : `${window.location.protocol}//${window.location.hostname}:8000`;
+
+        let chartInstance = null;
+
+        // Check health on load
+        fetch(`${API_URL}/api/health`).then(r => r.json()).then(d => {
+            if (d.components?.knowledge_graph === 'online') {
+                document.getElementById('neo4jStatus').querySelector('.status-dot').className = 'status-dot dot-online';
+            }
+            document.getElementById('cacheCount').textContent = `ذاكرة التخزين: ${d.components?.cache_entries || 0} عناصر`;
+        }).catch(() => {});
+
+        document.getElementById('auditBtn').addEventListener('click', async () => {
+            const fileInput = document.getElementById('fileInput');
+            if (!fileInput.files.length) return alert('يرجى اختيار ملف PDF');
+
+            const btn = document.getElementById('auditBtn');
+            const badge = document.getElementById('statusBadge');
+            btn.disabled = true;
+
+            // Reset
+            document.getElementById('resultsDashboard').classList.add('hidden');
+            document.getElementById('errorState').classList.add('hidden');
+            document.getElementById('loadingState').classList.remove('hidden');
+            badge.textContent = 'PROCESSING';
+            badge.className = 'status-badge badge-processing';
+
+            const formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+
+            try {
+                // Use async endpoint for better UX
+                const startRes = await fetch(`${API_URL}/api/audit/async`, {
+                    method: 'POST',
+                    body: formData
+                });
+                if (!startRes.ok) throw new Error(`Server error: ${startRes.status}`);
+                const { task_id } = await startRes.json();
+                pollTask(task_id);
+            } catch (err) {
+                showError(err.message);
+                btn.disabled = false;
+            }
+        });
+
+        async function pollTask(taskId) {
+            try {
+                const res = await fetch(`${API_URL}/api/audit/status/${taskId}`);
+                const data = await res.json();
+
+                if (data.status === 'completed') {
+                    document.getElementById('loadingState').classList.add('hidden');
+                    renderDashboard(data.result);
+                    document.getElementById('auditBtn').disabled = false;
+                    document.getElementById('statusBadge').textContent = 'COMPLETE';
+                    document.getElementById('statusBadge').className = 'status-badge badge-done';
+                } else if (data.status === 'failed') {
+                    showError(data.error || 'فشل التحليل');
+                    document.getElementById('auditBtn').disabled = false;
+                } else {
+                    setTimeout(() => pollTask(taskId), 2000);
+                }
+            } catch (err) {
+                showError('انقطع الاتصال بالخادم');
+                document.getElementById('auditBtn').disabled = false;
+            }
+        }
+
+        function renderDashboard(result) {
+            document.getElementById('resultsDashboard').classList.remove('hidden');
+            const report = result.audit_report || {};
+
+            // Meta
+            document.getElementById('docType').textContent = report.document_type || 'غير مصنف';
+            const statusEl = document.getElementById('complianceStatus');
+            statusEl.textContent = report.is_compliant ? '✅ مطابق' : '❌ يتطلب مراجعة';
+            statusEl.style.color = report.is_compliant ? 'var(--success)' : 'var(--danger)';
+
+            // Latency & Cache
+            const trace = result.trace;
+            document.getElementById('latencyVal').textContent = trace?.total_latency_readable || '—';
+            document.getElementById('cacheHit').textContent = result.from_cache ? '📦 من الذاكرة' : '🔄 تحليل جديد';
+
+            // Score
+            renderChart(report.overall_compliance_score || 0);
+
+            // Missing
+            const missingSec = document.getElementById('missingSection');
+            const missingList = document.getElementById('missingList');
+            if (report.missing_critical_clauses?.length) {
+                missingSec.classList.remove('hidden');
+                missingList.innerHTML = report.missing_critical_clauses.map(c => `<li>${c}</li>`).join('');
+            } else {
+                missingSec.classList.add('hidden');
+            }
+
+            // Discrepancies
+            const tbody = document.getElementById('discBody');
+            tbody.innerHTML = '';
+            if (report.discrepancies?.length) {
+                report.discrepancies.forEach(d => {
+                    const sev = (d.severity || '').toUpperCase();
+                    const sevClass = sev === 'HIGH' ? 'sev-high' : sev === 'MEDIUM' ? 'sev-medium' : 'sev-low';
+                    tbody.innerHTML += `
+                        <tr>
+                            <td style="font-weight:500;color:var(--text-primary)">${d.clause_name || '—'}</td>
+                            <td style="color:var(--text-secondary)">${d.standard_requirement || '—'}</td>
+                            <td style="color:var(--text-secondary)">${d.user_document_status || '—'}</td>
+                            <td style="text-align:center"><span class="severity-badge ${sevClass}">${sev}</span></td>
+                        </tr>`;
+                });
+            } else {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:24px">لا توجد تباينات</td></tr>';
+            }
+
+            // Critic
+            document.getElementById('criticTrace').textContent = result.critic_verification || 'N/A';
+        }
+
+        function renderChart(score) {
+            document.getElementById('scoreValue').textContent = score;
+            const ctx = document.getElementById('scoreChart').getContext('2d');
+            const color = score > 80 ? '#10b981' : score > 50 ? '#f59e0b' : '#ef4444';
+            if (chartInstance) chartInstance.destroy();
+            chartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    datasets: [{
+                        data: [score, 100 - score],
+                        backgroundColor: [color, '#1e293b'],
+                        borderWidth: 0,
+                        cutout: '78%'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { tooltip: { enabled: false } },
+                    animation: { duration: 1500, easing: 'easeOutQuart' }
+                }
+            });
+        }
+
+        function showError(msg) {
+            document.getElementById('loadingState').classList.add('hidden');
+            const el = document.getElementById('errorState');
+            el.classList.remove('hidden');
+            el.textContent = msg;
+            document.getElementById('statusBadge').textContent = 'ERROR';
+            document.getElementById('statusBadge').className = 'status-badge badge-idle';
+        }
+    </script>
+</body>
+</html>

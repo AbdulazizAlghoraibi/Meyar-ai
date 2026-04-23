@@ -1,0 +1,77 @@
+services:
+  # ── API Backend ──
+  meyar-api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    container_name: meyar-backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+    environment:
+      - OLLAMA_BASE_URL=http://host.docker.internal:11434
+      - NEO4J_URI=bolt://neo4j:7687
+      - NEO4J_USER=neo4j
+      - NEO4J_PASSWORD=meyar_password
+      - MEYAR_AUTH_ENABLED=false
+      - MEYAR_CORS_ORIGINS=http://localhost,http://127.0.0.1
+      - MEYAR_CACHE_THRESHOLD=0.92
+      - MEYAR_CACHE_MIN_QUALITY=0.40
+      - MEYAR_TASK_TTL_SECONDS=3600
+      - MEYAR_MAX_TASKS=200
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      neo4j:
+        condition: service_healthy
+    networks:
+      - meyar_network
+    restart: unless-stopped
+
+  # ── Frontend (Nginx) ──
+  meyar-ui:
+    build:
+      context: .
+      dockerfile: Dockerfile.ui
+    container_name: meyar-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - meyar-api
+    networks:
+      - meyar_network
+    restart: unless-stopped
+
+  # ── Knowledge Graph (Neo4j) ──
+  neo4j:
+    image: neo4j:5.15.0
+    container_name: meyar-neo4j
+    ports:
+      - "7474:7474"
+      - "7687:7687"
+    environment:
+      - NEO4J_AUTH=neo4j/meyar_password
+      - NEO4J_apoc_export_file_enabled=true
+      - NEO4J_apoc_import_file_enabled=true
+      - NEO4J_apoc_import_file_use__neo4j__config=true
+      - NEO4J_PLUGINS=["apoc"]
+    volumes:
+      - neo4j_data:/data
+      - neo4j_logs:/logs
+    networks:
+      - meyar_network
+    healthcheck:
+      test: ["CMD-SHELL", "neo4j status || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+networks:
+  meyar_network:
+    driver: bridge
+
+volumes:
+  neo4j_data:
+  neo4j_logs:
